@@ -1,6 +1,7 @@
 """Offline checks: python -m unittest discover -s tests."""
 import os
 import pathlib
+import shutil
 import subprocess
 import tempfile
 import tomllib
@@ -214,6 +215,13 @@ class ConfigTests(unittest.TestCase):
                 self.assertEqual(entries[target], {"source": source, "mode": "symlink"})
             else:
                 self.assertNotIn(target, entries)
+            plugin = "~/.local/share/noctalia/plugins/agent_idle"
+            if host == "defiant":
+                self.assertEqual(entries[plugin], {
+                    "source": "config/noctalia/agent_idle", "mode": "symlink",
+                })
+            else:
+                self.assertNotIn(plugin, entries)
         idle = load(source)["idle"]
         self.assertEqual(idle["behavior_order"], ["screen-off", "suspend"])
         self.assertEqual(idle["pre_action_fade_seconds"], 0)
@@ -224,9 +232,14 @@ class ConfigTests(unittest.TestCase):
             "enabled": True, "action": "screen_off", "timeout": 300,
         })
         self.assertEqual(behaviors["suspend"], {
-            "enabled": True, "action": "suspend", "timeout": 3600,
+            "enabled": False, "action": "suspend", "timeout": 3600,
             "lock_before_suspend": False,
         })
+
+    @unittest.skipUnless(shutil.which("nvim"), "requires Neovim")
+    def test_agent_idle_service(self):
+        subprocess.run(["nvim", "--headless", "-u", "NONE", "-i", "NONE",
+                        "-l", "tests/agent_idle.lua"], cwd=ROOT, check=True, timeout=10)
 
     def test_desktop_language_and_shell(self):
         shared = (ROOT / "config/hypr/shared.lua").read_text()

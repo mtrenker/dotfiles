@@ -15,6 +15,7 @@
 
 [dotfiles]
 "~/.config/noctalia/20-idle.toml" = { source = "config/noctalia/defiant-idle.toml", mode = "symlink" }
+"~/.local/share/noctalia/plugins/agent_idle" = { source = "config/noctalia/agent_idle", mode = "symlink" }
 # Start the desktop only after a local login on tty1.
 "~/.bash_profile/hyprland-autostart" = { block = '''
 if [[ $(tty) == /dev/tty1 && -z ${WAYLAND_DISPLAY:-} && -z ${DISPLAY:-} ]]; then
