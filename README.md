@@ -114,25 +114,34 @@ files, not whole directories. Keep Noctalia's UI-managed settings local for now.
 
 ### Idle power management (defiant)
 
-Mise links `config/noctalia/defiant-idle.toml` to
-`~/.config/noctalia/20-idle.toml`. Noctalia turns monitors off after **5 minutes**
-of inactivity and suspends Defiant after **1 hour** of inactivity (both measured
-from the last activity). It restores monitors on activity. There is no automatic
-lock, including before idle suspend; manual locking remains available.
+Defiant suspends after **one hour without desktop input or working Herdr agents**.
+Noctalia's screen-off timer stays independent (five minutes by default). Manual
+suspend and manual locking still work. There is no automatic lock.
 
-Noctalia handles idle inhibition, so do not start a second idle manager such as
-Hypridle or Swayidle. For long-running agents or remote work, enable Noctalia's
-caffeine mode to prevent idle actions:
+Mise links the idle policy and the `agent_idle` service plugin from
+`config/noctalia/`. After bootstrap, enable the plugin in Noctalia 5.4+ and
+turn off the native suspend action, which otherwise bypasses the agent check:
 
 ```bash
-noctalia msg caffeine-enable
-# Restore normal idle timers when finished:
-noctalia msg caffeine-disable
+noctalia msg config-reload
+noctalia msg plugins enable mtrenker/agent_idle
+noctalia msg config-set idle.behavior.suspend.enabled false
+noctalia msg plugins list | grep agent_idle
 ```
 
-Running jobs alone do not prevent idle suspend. Suspended Defiant pauses agents
-and is unavailable over SSH until it wakes. Voyager has no desktop idle policy
-and remains always-on.
+The service reads the suspend timeout at startup and uses Noctalia's idle watch
+so input and idle inhibitors cancel a pending suspend. It checks the local default
+Herdr session every 30 seconds. Only `working` counts. A short job between polls
+can go unnoticed. The hour starts at the first quiet sample after work ends.
+A stopped Herdr server counts as quiet; other query failures keep Defiant awake.
+Check `~/.cache/noctalia/noctalia.log` for Herdr state changes.
+
+For remote work or jobs outside Herdr, use `noctalia msg caffeine-enable` and
+`noctalia msg caffeine-disable`. Don't run a second idle manager. To restore
+ordinary idle suspend, disable the plugin with
+`noctalia msg plugins disable mtrenker/agent_idle` and set
+`noctalia msg config-set idle.behavior.suspend.enabled true`. Without either
+mechanism, Defiant won't auto-suspend. Voyager remains always-on.
 
 The fragment hot-reloads; validate the effective settings with
 `noctalia config validate` and inspect them with `noctalia config export full`.

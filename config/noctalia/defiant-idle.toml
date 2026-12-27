@@ -14,8 +14,9 @@ enabled = true
 action = "screen_off"
 timeout = 300
 
+# agent_idle uses this timeout. The native action would bypass its Herdr check.
 [idle.behavior.suspend]
-enabled = true
+enabled = false
 action = "suspend"
 lock_before_suspend = false
 timeout = 3600

@@ -1,0 +1,11 @@
+id = "mtrenker/agent_idle"
+name = "Agent-aware suspend"
+version = "0.1.0"
+author = "mtrenker"
+plugin_api = 35
+description = "Suspend Defiant only after both the desktop and Herdr agents have been idle."
+dependencies = ["herdr"]
+
+[[service]]
+id = "service"
+entry = "service.luau"
